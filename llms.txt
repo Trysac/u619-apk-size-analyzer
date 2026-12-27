@@ -1,0 +1,16 @@
+# apk-size-analyzer
+
+> Breaks down the size of APK and AAB files by DEX, resources, native libraries and assets, and compares two builds with a budget Kotlin library `io.github.trysac:apk-size-analyzer`, package
+> `io.github.trysac.apk_size_analyzer`, MIT licensed, Kotlin 2 on Java >= 21, standard library only.
+
+## Docs
+
+- [README](README.md): problem, install, usage example
+- [AGENTS](AGENTS.md): commands, folder map, conventions, limits
+- [Architecture](docs/ARCHITECTURE.md): shape of the library and its public API
+- [Testing](docs/TESTING.md): how to run and extend the tests
+
+## Optional
+
+- [Stack](docs/STACK.md): tools used and discarded
+- [Changelog](CHANGELOG.md): release history
