@@ -3,32 +3,26 @@
 ## Running
 
 ```sh
-java scripts/Gradle.java test   # JUnit 5 and jqwik tests
-java scripts/Check.java         # every gate, as CI and the factory run it
+./gradlew test       # JUnit 5 and jqwik tests
+java scripts/Check.java
 ```
 
 ## Policy
 
-- Line coverage of the library (measured by Kover) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`assertThrows<T>`) and their messages.
-- Property tests (jqwik `@Property`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+Tests are JUnit 5 example tests and one jqwik property test. They build APK/AAB-like ZIP archives in memory with `ZipOutputStream` and 112-byte DEX headers. They assert returned values, thrown exceptions, CLI exit codes and CLI output. No test uses the network, wall clock or remote services. The property test checks that the sum of compressed category sizes plus `zipOverhead` equals `totalArchiveSize` for random archives.
 
 ## Tiers
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Tag the test class or function
-  with `@Tag("conformance")`; the Gradle test task excludes the tag unless `FABRICA_CI=1`, while
-  the lint gate always compiles it. The CI `conformance` job sets `FABRICA_CI=1` and runs the full
-  suite. Tools are installed by the optional `ci/conformance-setup.sh` (bash, CI only; verify every
-  download against a pinned SHA-256), and tests skip cleanly (`Assumptions.assumeTrue`) when their
-  tool is missing.
+There is one local test tier. No test is tagged or conditionally skipped, and no external tool or download is required.
 
 ## Layout
 
-Tests live in `src/test/kotlin/` in the library's package, one `*Test.kt` class per area.
-Fixtures and golden files go in `src/test/resources/fixtures/`.
+Tests are in `src/test/kotlin/io/github/trysac/apk_size_analyzer/`:
+- `ApkAnalyzerTest.kt` covers category classification and sizes, native ABI grouping and stored flags, DEX header parsing and method counting, duplicate detection, `ArchiveLimitException` for too many entries and for an entry expanding beyond its declared size, `DexFormatException` for wrong, garbage and out-of-range magic, acceptance of DEX versions 035 through 041, non-`classes*.dex` files classified by location, and an AAB layout archive.
+- `ApkAnalyzerPropertiesTest.kt` is the jqwik property test for the archive size sum rule.
+- `CompareTest.kt` covers added, removed and changed entries sorted by size difference and empty differences for equal archives.
+- `RunTest.kt` covers `run` exit codes 0, 1 and 2, stdout messages for exceeded categories, and stderr messages for archive errors.
+- `ProcessTest.kt` starts `io.github.trysac.apk_size_analyzer.MainKt` as a separate `java` process with the test class path and asserts exit code 1, the exceeded-category message on stdout, and empty stderr.
+- `TestArchiveBuilder.kt` builds the in-memory ZIP archives used by the tests, including entries stored without compression.
+
+No separate `src/test/resources/fixtures/` directory is present.
